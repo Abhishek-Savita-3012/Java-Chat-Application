@@ -1,4 +1,37 @@
 package server;
 
+import common.Constants;
+
+import java.io.IOException;
+import java.net.ServerSocket;
+import java.net.Socket;
+
 public class ChatServer {
+
+    public static void main(String[] args) {
+
+        System.out.println("=================================");
+        System.out.println("      JAVA CHAT SERVER");
+        System.out.println("=================================");
+
+        try {
+
+            ServerSocket serverSocket = new ServerSocket(Constants.PORT);
+
+            System.out.println("Server started successfully.");
+            System.out.println("Listening on port " + Constants.PORT + "...");
+            System.out.println("Waiting for clients...\n");
+
+            Socket clientSocket = serverSocket.accept();
+
+            System.out.println("A client has connected!");
+            System.out.println("Client Address: " + clientSocket.getInetAddress());
+
+        } catch (IOException e) {
+
+            System.out.println("Server Error: " + e.getMessage());
+
+        }
+
+    }
 }
