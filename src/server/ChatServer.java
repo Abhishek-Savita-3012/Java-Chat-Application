@@ -2,9 +2,7 @@ package server;
 
 import common.Constants;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
+import java.io.*;
 import java.net.ServerSocket;
 import java.net.Socket;
 
@@ -21,7 +19,7 @@ public class ChatServer {
             ServerSocket serverSocket =
                     new ServerSocket(Constants.PORT);
 
-            System.out.println("Server started successfully.");
+            System.out.println("Server started.");
             System.out.println("Listening on port " + Constants.PORT);
             System.out.println("Waiting for client...\n");
 
@@ -38,13 +36,21 @@ public class ChatServer {
                             )
                     );
 
+            PrintWriter writer =
+                    new PrintWriter(
+                            clientSocket.getOutputStream(),
+                            true
+                    );
+
             String message =
                     reader.readLine();
 
-            System.out.println("\nMessage Received:");
-            System.out.println(message);
+            System.out.println("\nClient : " + message);
+
+            writer.println("Hello Client! Message received successfully.");
 
             reader.close();
+            writer.close();
             clientSocket.close();
             serverSocket.close();
 

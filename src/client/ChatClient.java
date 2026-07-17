@@ -2,8 +2,7 @@ package client;
 
 import common.Constants;
 
-import java.io.IOException;
-import java.io.PrintWriter;
+import java.io.*;
 import java.net.Socket;
 import java.util.Scanner;
 
@@ -23,7 +22,7 @@ public class ChatClient {
                             Constants.PORT
                     );
 
-            System.out.println("Connected Successfully!");
+            System.out.println("Connected Successfully!\n");
 
             Scanner scanner =
                     new Scanner(System.in);
@@ -34,6 +33,13 @@ public class ChatClient {
                             true
                     );
 
+            BufferedReader reader =
+                    new BufferedReader(
+                            new InputStreamReader(
+                                    socket.getInputStream()
+                            )
+                    );
+
             System.out.print("Enter Message : ");
 
             String message =
@@ -41,6 +47,12 @@ public class ChatClient {
 
             writer.println(message);
 
+            String response =
+                    reader.readLine();
+
+            System.out.println("\nServer : " + response);
+
+            reader.close();
             writer.close();
             scanner.close();
             socket.close();
