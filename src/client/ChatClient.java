@@ -2,7 +2,10 @@ package client;
 
 import common.Constants;
 
-import java.io.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.PrintWriter;
 import java.net.Socket;
 import java.util.Scanner;
 
@@ -27,12 +30,6 @@ public class ChatClient {
             Scanner scanner =
                     new Scanner(System.in);
 
-            PrintWriter writer =
-                    new PrintWriter(
-                            socket.getOutputStream(),
-                            true
-                    );
-
             BufferedReader reader =
                     new BufferedReader(
                             new InputStreamReader(
@@ -40,22 +37,36 @@ public class ChatClient {
                             )
                     );
 
-            System.out.print("Enter Message : ");
+            PrintWriter writer =
+                    new PrintWriter(
+                            socket.getOutputStream(),
+                            true
+                    );
 
-            String message =
-                    scanner.nextLine();
+            while (true) {
 
-            writer.println(message);
+                System.out.print("You : ");
 
-            String response =
-                    reader.readLine();
+                String message = scanner.nextLine();
 
-            System.out.println("\nServer : " + response);
+                writer.println(message);
+
+                String response = reader.readLine();
+
+                System.out.println(response);
+
+                if (message.equalsIgnoreCase("exit")) {
+                    break;
+                }
+
+            }
 
             reader.close();
             writer.close();
             scanner.close();
             socket.close();
+
+            System.out.println("Disconnected from server.");
 
         }
 

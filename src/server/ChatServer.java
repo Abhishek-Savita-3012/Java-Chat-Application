@@ -2,7 +2,10 @@ package server;
 
 import common.Constants;
 
-import java.io.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.PrintWriter;
 import java.net.ServerSocket;
 import java.net.Socket;
 
@@ -42,17 +45,36 @@ public class ChatServer {
                             true
                     );
 
-            String message =
-                    reader.readLine();
+            while (true) {
 
-            System.out.println("\nClient : " + message);
+                String message = reader.readLine();
 
-            writer.println("Hello Client! Message received successfully.");
+                if (message == null) {
+                    break;
+                }
+
+                if (message.equalsIgnoreCase("exit")) {
+
+                    System.out.println("Client disconnected.");
+
+                    writer.println("Goodbye!");
+
+                    break;
+
+                }
+
+                System.out.println("Client : " + message);
+
+                writer.println("Server received: " + message);
+
+            }
 
             reader.close();
             writer.close();
             clientSocket.close();
             serverSocket.close();
+
+            System.out.println("Server stopped.");
 
         }
 
