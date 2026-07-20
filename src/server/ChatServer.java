@@ -16,8 +16,8 @@ public class ChatServer {
 
         try (ServerSocket serverSocket = new ServerSocket(Constants.PORT)) {
 
-            System.out.println("✓ Server started successfully.");
-            System.out.println("✓ Listening on port " + Constants.PORT);
+            System.out.println("Server Started.");
+            System.out.println("Port : " + Constants.PORT);
 
             while (true) {
 

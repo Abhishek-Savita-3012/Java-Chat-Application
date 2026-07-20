@@ -24,7 +24,7 @@ public class ChatClient {
                     Constants.PORT
             );
 
-            System.out.println("✓ Connected to the server.\n");
+            System.out.println("Connected to the server.\n");
 
             // Create input stream from server
             BufferedReader reader =

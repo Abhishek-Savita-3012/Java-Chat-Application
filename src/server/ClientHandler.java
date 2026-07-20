@@ -7,6 +7,8 @@ import java.io.PrintWriter;
 import java.net.Socket;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 
 public class ClientHandler extends Thread {
 
@@ -16,6 +18,10 @@ public class ClientHandler extends Thread {
     // Thread-safe list of connected clients
     private static final CopyOnWriteArrayList<ClientHandler> clients =
             new CopyOnWriteArrayList<>();
+
+    // Time format for chat messages
+    private static final DateTimeFormatter TIME_FORMAT =
+            DateTimeFormatter.ofPattern("HH:mm:ss");
 
     private final Socket socket;
     private final int clientId;
@@ -60,7 +66,7 @@ public class ClientHandler extends Thread {
             );
 
             // Ask client for username
-            writer.println("Enter your username:");
+            writer.println("[SERVER] Enter your username:");
 
             username = reader.readLine();
 
@@ -71,15 +77,34 @@ public class ClientHandler extends Thread {
             // Add this client to the connected clients list
             clients.add(this);
 
-            System.out.println(username + " joined the server.");
+            System.out.println(
+                    "[INFO] "
+                            + username
+                            + " connected from "
+                            + socket.getInetAddress()
+            );
 
-            writer.println("=================================");
-            writer.println("Welcome " + username + "!");
-            writer.println("Type 'exit' to leave the chat.");
-            writer.println("=================================");
+            writer.println();
+            writer.println("=========================================");
+            writer.println("        JAVA CHAT APPLICATION");
+            writer.println("=========================================");
+            writer.println();
+            writer.println("Welcome, " + username);
+            writer.println();
+            writer.println("You are now connected to the server.");
+            writer.println();
+            writer.println("Commands:");
+            writer.println("-----------------------------------------");
+            writer.println("Type any message and press Enter to chat.");
+            writer.println("Type 'exit' to disconnect.");
+            writer.println("-----------------------------------------");
+            writer.println();
+            writer.println("Enjoy chatting!");
+            writer.println("=========================================");
+            writer.println();
 
             // Notify everyone
-            broadcast(username + " joined the chat.");
+            broadcast("[SERVER]" + username + " joined the chat.");
 
             while (true) {
 
@@ -91,15 +116,27 @@ public class ClientHandler extends Thread {
 
                 if (message.equalsIgnoreCase("exit")) {
 
-                    writer.println("Disconnecting...");
+                    writer.println("[SERVER] Disconnecting...");
 
                     break;
 
                 }
 
-                System.out.println("[" + username + "] : " + message);
+                System.out.println(
+                        "[MESSAGE] "
+                                + username
+                                + " : "
+                                + message
+                );
 
-                broadcast(username + " : " + message);
+                String time = LocalTime.now().format(TIME_FORMAT);
+
+                broadcast(
+                        "[" + time + "] "
+                                + username
+                                + " : "
+                                + message
+                );
 
             }
 
@@ -108,7 +145,9 @@ public class ClientHandler extends Thread {
         catch (IOException e) {
 
             System.out.println(
-                    "Connection lost with " + username
+                    "[ERROR] Connection lost with "
+                            + username
+                            + "."
             );
 
         }
@@ -119,10 +158,12 @@ public class ClientHandler extends Thread {
 
             if (username != null) {
 
-                broadcast(username + " left the chat.");
+                broadcast("[SERVER]" + username + " left the chat.");
 
                 System.out.println(
-                        username + " disconnected."
+                        "[INFO] "
+                                + username
+                                + " disconnected."
                 );
 
             }
@@ -143,7 +184,7 @@ public class ClientHandler extends Thread {
             catch (IOException e) {
 
                 System.out.println(
-                        "Error closing resources: "
+                        "[ERROR] Failed to close resources: "
                                 + e.getMessage()
                 );
 
