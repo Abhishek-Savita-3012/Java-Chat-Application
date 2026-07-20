@@ -5,31 +5,34 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.Socket;
-import java.util.ArrayList;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class ClientHandler extends Thread {
 
-    // Counter to assign unique IDs
-    private static int clientCounter = 1;
+    // Thread-safe counter for assigning unique client IDs
+    private static final AtomicInteger clientCounter = new AtomicInteger(1);
 
-    // List of connected clients
-    private static final ArrayList<ClientHandler> clients = new ArrayList<>();
+    // Thread-safe list of connected clients
+    private static final CopyOnWriteArrayList<ClientHandler> clients =
+            new CopyOnWriteArrayList<>();
 
     private final Socket socket;
     private final int clientId;
 
-    private PrintWriter writer;
     private BufferedReader reader;
+    private PrintWriter writer;
 
-    // Username of the client
     private String username;
 
     public ClientHandler(Socket socket) {
+
         this.socket = socket;
-        this.clientId = clientCounter++;
+        this.clientId = clientCounter.getAndIncrement();
+
     }
 
-    // Broadcast message to all connected clients
+    // Broadcast a message to every connected client
     private void broadcast(String message) {
 
         for (ClientHandler client : clients) {
@@ -48,9 +51,7 @@ public class ClientHandler extends Thread {
         try {
 
             reader = new BufferedReader(
-                    new InputStreamReader(
-                            socket.getInputStream()
-                    )
+                    new InputStreamReader(socket.getInputStream())
             );
 
             writer = new PrintWriter(
@@ -58,23 +59,26 @@ public class ClientHandler extends Thread {
                     true
             );
 
-            // Ask user for username
+            // Ask client for username
             writer.println("Enter your username:");
 
             username = reader.readLine();
 
-            // Default username if blank
             if (username == null || username.trim().isEmpty()) {
                 username = "Client-" + clientId;
             }
 
-            // Add client AFTER initialization
+            // Add this client to the connected clients list
             clients.add(this);
 
             System.out.println(username + " joined the server.");
 
+            writer.println("=================================");
             writer.println("Welcome " + username + "!");
+            writer.println("Type 'exit' to leave the chat.");
+            writer.println("=================================");
 
+            // Notify everyone
             broadcast(username + " joined the chat.");
 
             while (true) {
@@ -87,7 +91,7 @@ public class ClientHandler extends Thread {
 
                 if (message.equalsIgnoreCase("exit")) {
 
-                    writer.println("Goodbye! Disconnecting from server...");
+                    writer.println("Disconnecting...");
 
                     break;
 
@@ -95,28 +99,55 @@ public class ClientHandler extends Thread {
 
                 System.out.println("[" + username + "] : " + message);
 
-                broadcast(username + ": " + message);
+                broadcast(username + " : " + message);
 
             }
-
-            // Remove before announcing departure
-            clients.remove(this);
-
-            broadcast(username + " left the chat.");
-
-            reader.close();
-            writer.close();
-            socket.close();
-
-            System.out.println(username + " disconnected.");
 
         }
 
         catch (IOException e) {
 
             System.out.println(
-                    "Error with " + username + ": " + e.getMessage()
+                    "Connection lost with " + username
             );
+
+        }
+
+        finally {
+
+            clients.remove(this);
+
+            if (username != null) {
+
+                broadcast(username + " left the chat.");
+
+                System.out.println(
+                        username + " disconnected."
+                );
+
+            }
+
+            try {
+
+                if (reader != null)
+                    reader.close();
+
+                if (writer != null)
+                    writer.close();
+
+                if (socket != null && !socket.isClosed())
+                    socket.close();
+
+            }
+
+            catch (IOException e) {
+
+                System.out.println(
+                        "Error closing resources: "
+                                + e.getMessage()
+                );
+
+            }
 
         }
 

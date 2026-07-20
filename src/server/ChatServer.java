@@ -14,27 +14,22 @@ public class ChatServer {
         System.out.println("      JAVA CHAT SERVER");
         System.out.println("=================================");
 
-        try {
+        try (ServerSocket serverSocket = new ServerSocket(Constants.PORT)) {
 
-            ServerSocket serverSocket =
-                    new ServerSocket(Constants.PORT);
-
-            System.out.println("Server started successfully.");
-            System.out.println("Listening on port " + Constants.PORT);
+            System.out.println("✓ Server started successfully.");
+            System.out.println("✓ Listening on port " + Constants.PORT);
 
             while (true) {
 
-                System.out.println("\nWaiting for new client...");
+                System.out.println("\nWaiting for a new client...");
 
-                Socket clientSocket =
-                        serverSocket.accept();
+                Socket clientSocket = serverSocket.accept();
 
-                // Create a new thread for the connected client
-                ClientHandler handler =
-                        new ClientHandler(clientSocket);
+                // Create a separate thread for each connected client
+                ClientHandler clientHandler = new ClientHandler(clientSocket);
 
                 // Start the client thread
-                handler.start();
+                clientHandler.start();
 
             }
 

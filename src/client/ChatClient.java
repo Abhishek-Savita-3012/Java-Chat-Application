@@ -7,7 +7,6 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.Socket;
-import java.util.Scanner;
 
 public class ChatClient {
 
@@ -19,17 +18,15 @@ public class ChatClient {
 
         try {
 
-            Socket socket =
-                    new Socket(
-                            Constants.SERVER_ADDRESS,
-                            Constants.PORT
-                    );
+            // Connect to the chat server
+            Socket socket = new Socket(
+                    Constants.SERVER_ADDRESS,
+                    Constants.PORT
+            );
 
-            System.out.println("Connected Successfully!\n");
+            System.out.println("✓ Connected to the server.\n");
 
-            Scanner scanner =
-                    new Scanner(System.in);
-
+            // Create input stream from server
             BufferedReader reader =
                     new BufferedReader(
                             new InputStreamReader(
@@ -37,42 +34,50 @@ public class ChatClient {
                             )
                     );
 
+            // Create output stream to server
             PrintWriter writer =
                     new PrintWriter(
                             socket.getOutputStream(),
                             true
                     );
 
-            while (true) {
+            // Create separate threads for reading and writing
+            ReadThread readThread =
+                    new ReadThread(reader);
 
-                System.out.print("You : ");
+            WriteThread writeThread =
+                    new WriteThread(writer);
 
-                String message = scanner.nextLine();
+            // Start both threads
+            readThread.start();
+            writeThread.start();
 
-                writer.println(message);
+            // Wait until both threads finish
+            readThread.join();
+            writeThread.join();
 
-                String response = reader.readLine();
-
-                System.out.println(response);
-
-                if (message.equalsIgnoreCase("exit")) {
-                    break;
-                }
-
-            }
-
-            reader.close();
-            writer.close();
-            scanner.close();
+            // Close socket
             socket.close();
 
-            System.out.println("Disconnected from server.");
+            System.out.println("\nDisconnected from server.");
 
         }
 
         catch (IOException e) {
 
-            System.out.println(e.getMessage());
+            System.out.println(
+                    "Connection Error: " + e.getMessage()
+            );
+
+        }
+
+        catch (InterruptedException e) {
+
+            Thread.currentThread().interrupt();
+
+            System.out.println(
+                    "Client interrupted."
+            );
 
         }
 
